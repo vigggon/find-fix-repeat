@@ -1,6 +1,6 @@
 # qa-swarm
 
-A plugin for Claude Code, Cursor / Grok Build and Antigravity that runs rounds of QA agents against your application. Testers with different roles use the running product, fixers repair what they reproduce, and rounds repeat until one finds nothing.
+A plugin for Claude Code, Codex, Cursor / Grok Build and Antigravity that runs rounds of QA agents against your application. Testers with different roles use the running product, fixers repair what they reproduce, and rounds repeat until one finds nothing.
 
 ## Install
 
@@ -9,6 +9,13 @@ A plugin for Claude Code, Cursor / Grok Build and Antigravity that runs rounds o
 ```
 /plugin marketplace add vigggon/qa-swarm
 /plugin install qa-swarm@qa-swarm
+```
+
+**Codex**
+
+```
+codex plugin marketplace add vigggon/qa-swarm
+codex plugin add qa-swarm@qa-swarm
 ```
 
 **Grok Build, terminal** (reads the Claude format)

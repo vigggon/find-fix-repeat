@@ -4,7 +4,7 @@ import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-MANIFESTS = [".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", ".antigravity-plugin/plugin.json"]
+MANIFESTS = ["plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", ".antigravity-plugin/plugin.json"]
 MARKETPLACES = [".claude-plugin/marketplace.json", ".cursor-plugin/marketplace.json"]
 
 
@@ -27,8 +27,13 @@ class Packaging(unittest.TestCase):
 
     def test_the_skill_says_how_to_run_a_round_without_a_workflow_tool(self):
         text = (ROOT / "skills/qa-swarm/SKILL.md").read_text(encoding="utf-8")
-        for needed in ("invoke_subagent", "spawn_subagent", "testerPrompt", "fixerPrompt"):
+        for needed in ("invoke_subagent", "spawn_subagent", "spawn_agent", "testerPrompt", "fixerPrompt"):
             self.assertIn(needed, text)
+
+    def test_codex_finds_the_plugin_at_the_repository_root(self):
+        entry = load(".agents/plugins/marketplace.json")["plugins"][0]
+        self.assertEqual((entry["name"], entry["source"]), ("qa-swarm", {"source": "local", "path": "./"}))
+        self.assertIn("agent-plugins.org", load("plugin.json")["$schema"])
 
 
 if __name__ == "__main__":
