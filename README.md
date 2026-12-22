@@ -1,19 +1,38 @@
 # qa-swarm
 
-A Claude Code plugin that runs rounds of QA agents against your application. Testers with different roles use the running product, fixers repair what they reproduce, and rounds repeat until one finds nothing.
+A plugin for Claude Code, Cursor / Grok Build and Antigravity that runs rounds of QA agents against your application. Testers with different roles use the running product, fixers repair what they reproduce, and rounds repeat until one finds nothing.
 
 ## Install
+
+**Claude Code**
 
 ```
 /plugin marketplace add vigggon/qa-swarm
 /plugin install qa-swarm@qa-swarm
 ```
 
+**Grok Build, terminal** (reads the Claude format)
+
+```
+grok plugin marketplace add vigggon/qa-swarm
+grok plugin install qa-swarm --trust
+```
+
+**Cursor / Grok Build desktop:** open Customize, import `https://github.com/vigggon/qa-swarm` from GitHub and install. Or clone the repository into `~/.cursor/plugins/local/qa-swarm` and reload.
+
+**Antigravity**
+
+```
+agy plugin install https://github.com/vigggon/qa-swarm
+```
+
+The install steps follow each tool's documentation. None has been tried yet with this plugin: please open an issue if one fails.
+
 Then ask: "Run a QA swarm on this project."
 
 ## What happens
 
-1. Claude reads your project and proposes tester roles for it. You adjust them.
+1. The agent reads your project and proposes tester roles for it. You adjust them.
 2. It builds a coverage list, so every feature gets tested and no round repeats the same corners.
 3. Testers run in parallel, each on its own instance. A bug must be reproduced twice.
 4. Each tester's bugs go to a fixer in its own git worktree: failing test first, then the whole class of the flaw.
@@ -21,9 +40,9 @@ Then ask: "Run a QA swarm on this project."
 
 ## Before you run it
 
-- **It costs a lot of tokens.** On a large app, one five-tester round used about 1.5 million tokens and an hour. Claude asks before starting.
+- **It costs a lot of tokens.** On a large app, one five-tester round used about 1.5 million tokens and an hour. The agent asks before starting.
 - Testers run your application and fixers change your code. Use it on a repository under git, against local or disposable data, never production.
-- Needs Python 3 for the coverage list, and the Workflow tool for parallel rounds (subagents work too).
+- Needs Python 3 for the coverage list, and subagents for parallel rounds (Claude Code can use its Workflow tool).
 
 ## Development
 

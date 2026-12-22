@@ -31,10 +31,12 @@ Read the README, specs, routes, auth, data model and test commands. Propose 3 to
 
 One item per feature or surface that a person can exercise, each owned by one tester. Build it from whatever lists the product's features (inventory, specs, routes, commands), then add surfaces those miss.
 
+The script is `scripts/coverage.py` in the folder that holds this file; run it by that folder's full path (`<skill folder>` below).
+
 ```
-python ${CLAUDE_PLUGIN_ROOT}/skills/qa-swarm/scripts/coverage.py --dir .qa-swarm add items.json
-python ... --dir .qa-swarm assign <round>
-python ... --dir .qa-swarm record <round> <workflow output file>
+python <skill folder>/scripts/coverage.py --dir .qa-swarm add items.json
+python <skill folder>/scripts/coverage.py --dir .qa-swarm assign <round>
+python <skill folder>/scripts/coverage.py --dir .qa-swarm record <round> <results file>
 ```
 
 `items.json` is `{"items": [{"id", "tester", "priority": "must|should|could", "title"}]}`; `tester` matches the name in `args.testers`. `assign` gives each tester 45 items (`--per-tester` changes it) and `status` counts them.
@@ -43,7 +45,10 @@ Items come back least recently covered first. An item counts only if it was exer
 
 ## 3. Run a round
 
-Use `workflow.js` in this folder with the Workflow tool (without that tool, dispatch the same prompts as subagents). Its `args` are documented at the top of the file. It runs the testers in parallel and sends each report with bugs straight to that tester's fixer.
+`workflow.js` in this folder holds the prompts and documents their inputs at the top.
+
+- **With a Workflow tool (Claude Code):** run it, passing those inputs as `args`.
+- **Without one:** build each prompt from `testerPrompt` and `fixerPrompt` in that file and give it to your own subagent tool (Antigravity `invoke_subagent`, Grok Build `spawn_subagent`, Cursor the Task tool, Claude Code Agent). Start all testers together; when one reports bugs, start its fixer. Then write `[{"tester", "bugs", "covered"}]` to the results file for `record`. If your tool cannot run agents in parallel, run the roles one after another and say that the round will take longer. It runs the testers in parallel and sends each report with bugs straight to that tester's fixer.
 
 In `testerNotes` and `fixerNotes`, give each role by name its own ports, database and test accounts, and say how to drive the product (its test tools are fine to drive with; a passing suite is not coverage). Add `.claude/worktrees/` to `.gitignore`. Move the `ids` ranges on every round; drop `ids` where numbering cannot collide (hash revisions).
 

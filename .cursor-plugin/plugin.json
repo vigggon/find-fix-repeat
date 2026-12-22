@@ -1,0 +1,19 @@
+{
+  "name": "qa-swarm",
+  "description": "Run rounds of QA agents against your application, fix what they reproduce, and repeat until a round finds nothing.",
+  "version": "0.2.0",
+  "author": {
+    "name": "vigggon"
+  },
+  "homepage": "https://github.com/vigggon/qa-swarm",
+  "repository": "https://github.com/vigggon/qa-swarm",
+  "license": "MIT",
+  "keywords": [
+    "qa",
+    "testing",
+    "agents",
+    "skills"
+  ],
+  "displayName": "QA Swarm",
+  "skills": "./skills/"
+}

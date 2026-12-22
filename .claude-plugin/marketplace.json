@@ -1,11 +1,13 @@
 {
   "name": "qa-swarm",
-  "owner": { "name": "vigggon" },
+  "owner": {
+    "name": "vigggon"
+  },
   "plugins": [
     {
       "name": "qa-swarm",
       "description": "Rounds of QA agents that test, fix and repeat until a round finds nothing.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./"
     }
   ]

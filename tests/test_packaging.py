@@ -1,0 +1,35 @@
+"""The same skill ships to several tools: one name and version everywhere, and nothing only one tool understands."""
+import json
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+MANIFESTS = [".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", ".antigravity-plugin/plugin.json"]
+MARKETPLACES = [".claude-plugin/marketplace.json", ".cursor-plugin/marketplace.json"]
+
+
+def load(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+class Packaging(unittest.TestCase):
+    def test_every_manifest_has_the_same_name_and_version(self):
+        versions = {load(p)["version"] for p in MANIFESTS} | {load(p)["plugins"][0]["version"] for p in MARKETPLACES}
+        self.assertEqual(len(versions), 1, versions)
+        self.assertEqual({load(p)["name"] for p in MANIFESTS + MARKETPLACES}, {"qa-swarm"})
+
+    def test_the_skill_finds_its_files_by_relative_path(self):
+        text = (ROOT / "skills/qa-swarm/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("CLAUDE_PLUGIN_ROOT", text)
+        for name in ("scripts/coverage.py", "workflow.js"):
+            self.assertIn(name, text)
+            self.assertTrue((ROOT / "skills/qa-swarm" / name).is_file(), name)
+
+    def test_the_skill_says_how_to_run_a_round_without_a_workflow_tool(self):
+        text = (ROOT / "skills/qa-swarm/SKILL.md").read_text(encoding="utf-8")
+        for needed in ("invoke_subagent", "spawn_subagent", "testerPrompt", "fixerPrompt"):
+            self.assertIn(needed, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
