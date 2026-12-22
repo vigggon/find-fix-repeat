@@ -1,0 +1,74 @@
+export const meta = {
+  name: 'qa-swarm',
+  description: 'QA testers in parallel; each report with bugs goes straight to a fixer in a persistent worktree',
+  phases: [{ title: 'QA' }, { title: 'Fix' }],
+}
+
+// args:
+//   round        number
+//   repo         absolute path of the repository
+//   head         commit the round tests and fixes start from
+//   summary      what earlier rounds found and fixed (kept short)
+//   testers      [{ name, brief }]  one per role; `name` matches the tester names in the coverage list
+//   testerNotes  how to start an isolated instance, seed it, accounts, what to read, what is out of bounds
+//   fixerNotes   conventions: where accepted defects go, which checks to run, how to commit
+//   ids          [{ label, start, size }]  reserved number ranges, e.g. { label: 'migration', start: 120, size: 5 }
+//   coverageDir  absolute path of the coverage folder (holds round-<n>/<tester>.md)
+
+const { round, repo, head, summary = '', testers, testerNotes = '', fixerNotes = '', ids = [], coverageDir } = args
+
+const testerPrompt = (t) => `You are a QA tester. Your role: ${t.brief}
+
+Repository ${repo}, commit ${head}. Round ${round}. ${summary}
+
+Use the running product like a person in your role would. Work only against the instance you start yourself on disposable data, never a shared, staging or production system. If others may change this checkout while you run, use your own worktree of that commit. Predict what each action should do before doing it. Do not edit, commit or push anything.
+${testerNotes}
+
+Coverage: read ${coverageDir}/round-${round}/${t.name}.md first. Work through those items in order before exploring freely, and spend at least two thirds of your effort on them. An item counts as covered only if you exercised it in the running product, never by reading code. List in "covered" the ids you exercised, only those.
+
+Report only bugs you reproduced twice: severity (high = data loss, security leak, crash or a core flow unusable), exact steps, expected, actual, evidence. No matters of taste, nothing already recorded as an accepted defect or a decision. Stop every process and remove every database or container you started.
+
+Final message: the bugs ordered by severity, or exactly NO BUGS FOUND and what you covered.`
+
+const ranges = (slot) =>
+  ids.map((r) => `${r.label} ${r.start + slot * r.size}..${r.start + slot * r.size + r.size - 1}`).join(', ')
+
+const fixerPrompt = (slot, report) => `Fix the confirmed bugs below. Work only in the git worktree ${repo}/.claude/worktrees/qa-slot-${slot + 1} (create it if missing), never in the main checkout. First: git checkout -q -B qa${round}-slot-${slot + 1} ${head}. If that branch already exists with commits that ${head} lacks, or the worktree has uncommitted changes, do not discard them: use the branch name with -b added, or stop and report. Keep its build folders; they make the next round fast.
+
+For each bug: write a test and see it fail, fix, see it pass. Then search for the same flaw elsewhere and fix the whole class. If a report is wrong or the behaviour is intended, record a one-line decision instead.
+${ids.length ? `Reserved numbers, use only these (other fixers work in parallel): ${ranges(slot)}.` : ''}
+Run only the checks for what you changed (format, lint, types, the tests of the touched modules); the full suite runs after merging. Commit often and before any long check. Do not merge or push. Leave no background processes, and do not end while a command you started is still running.
+${fixerNotes}
+
+Final message, under 2000 characters: bugs fixed (with the test seen failing first), not fixed and why, check results, branch name.
+
+QA REPORT:
+${report}`
+
+const schema = {
+  type: 'object',
+  required: ['bugs', 'report', 'covered'],
+  properties: {
+    bugs: { type: 'integer', description: 'number of reproduced bugs; 0 means NO BUGS FOUND' },
+    report: { type: 'string', description: 'the full final message' },
+    covered: { type: 'array', items: { type: 'string' }, description: 'ids from the assigned list that were actually exercised' },
+  },
+}
+
+return await pipeline(
+  testers,
+  (t) => agent(testerPrompt(t), { label: `qa${round}:${t.name}`, phase: 'QA', schema }),
+  async (found, t, i) => {
+    if (!found) return { tester: t.name, failed: 'tester did not report' }
+    if (found.bugs === 0) return { tester: t.name, bugs: 0, covered: found.covered }
+    const fix = await agent(fixerPrompt(i, found.report), { label: `fix${round}:${t.name}`, phase: 'Fix' })
+    return {
+      tester: t.name,
+      bugs: found.bugs,
+      covered: found.covered,
+      report: found.report,
+      branch: `qa${round}-slot-${i + 1}`,
+      fix: fix || 'FIXER DID NOT REPORT',
+    }
+  },
+)

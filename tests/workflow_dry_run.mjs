@@ -1,0 +1,38 @@
+// Runs workflow.js with stand-in agents: node tests/workflow_dry_run.mjs
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const source = readFileSync(new URL('../skills/qa-swarm/workflow.js', import.meta.url), 'utf8').replace('export const meta', 'const meta')
+const run = new (Object.getPrototypeOf(async () => {}).constructor)('args', 'agent', 'pipeline', source)
+
+const prompts = []
+const agent = async (prompt, opts) => {
+  prompts.push({ prompt, ...opts })
+  if (opts.phase === 'Fix') return 'fixed'
+  return { bugs: opts.label.endsWith(':clean') ? 0 : 1, report: 'it breaks', covered: ['a-1'] }
+}
+const pipeline = (items, ...stages) =>
+  Promise.all(items.map(async (item, i) => {
+    let value = item
+    for (const stage of stages) value = await stage(value, item, i)
+    return value
+  }))
+
+const out = await run(
+  {
+    round: 3, repo: '/repo', head: 'abc123', coverageDir: '/repo/.qa-swarm',
+    testers: [{ name: 'clean', brief: 'a daily user' }, { name: 'attacker', brief: 'an attacker' }],
+    ids: [{ label: 'migration', start: 100, size: 5 }],
+  },
+  agent,
+  pipeline,
+)
+assert.equal(out[0].bugs, 0)
+assert.equal(out[0].branch, undefined)
+assert.equal(out[1].branch, 'qa3-slot-2')
+assert.equal(prompts.filter((p) => p.phase === 'Fix').length, 1)
+assert.match(prompts.find((p) => p.phase === 'Fix').prompt, /migration 105\.\.109/)
+assert.match(prompts[0].prompt, /\.qa-swarm\/round-3\/clean\.md/)
+assert.match(prompts[0].prompt, /never a shared, staging or production system/)
+assert.equal(out[1].report, 'it breaks')
+console.log('workflow dry run: ok')
