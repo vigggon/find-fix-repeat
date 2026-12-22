@@ -1,4 +1,4 @@
-# qa-swarm
+# find-fix-repeat
 
 A plugin for Claude Code, Codex, Cursor / Grok Build and Antigravity that runs rounds of QA agents against your application. Testers with different roles use the running product, fixers repair what they reproduce, and rounds repeat until one finds nothing.
 
@@ -7,35 +7,35 @@ A plugin for Claude Code, Codex, Cursor / Grok Build and Antigravity that runs r
 **Claude Code**
 
 ```
-/plugin marketplace add vigggon/qa-swarm
-/plugin install qa-swarm@qa-swarm
+/plugin marketplace add vigggon/find-fix-repeat
+/plugin install find-fix-repeat@find-fix-repeat
 ```
 
 **Codex**
 
 ```
-codex plugin marketplace add vigggon/qa-swarm
-codex plugin add qa-swarm@qa-swarm
+codex plugin marketplace add vigggon/find-fix-repeat
+codex plugin add find-fix-repeat@find-fix-repeat
 ```
 
 **Grok Build, terminal** (reads the Claude format)
 
 ```
-grok plugin marketplace add vigggon/qa-swarm
-grok plugin install qa-swarm --trust
+grok plugin marketplace add vigggon/find-fix-repeat
+grok plugin install find-fix-repeat --trust
 ```
 
-**Cursor / Grok Build desktop:** open Customize, import `https://github.com/vigggon/qa-swarm` from GitHub and install. Or clone the repository into `~/.cursor/plugins/local/qa-swarm` and reload.
+**Cursor / Grok Build desktop:** open Customize, import `https://github.com/vigggon/find-fix-repeat` from GitHub and install. Or clone the repository into `~/.cursor/plugins/local/find-fix-repeat` and reload.
 
 **Antigravity**
 
 ```
-agy plugin install https://github.com/vigggon/qa-swarm
+agy plugin install https://github.com/vigggon/find-fix-repeat
 ```
 
 The install steps follow each tool's documentation. None has been tried yet with this plugin: please open an issue if one fails.
 
-Then ask: "Run a QA swarm on this project."
+Then ask: "Find, fix and repeat on this project."
 
 ## What happens
 

@@ -1,9 +1,9 @@
-"""The coverage list of a QA swarm: which tester exercised which item, and in which round.
+"""The coverage list of find-fix-repeat: which tester exercised which item, and in which round.
 
-    python coverage.py --dir .qa-swarm add items.json          add or extend the list (history is kept)
-    python coverage.py --dir .qa-swarm assign <round>          write each tester's list, least recently covered first
-    python coverage.py --dir .qa-swarm record <round> out.json mark what the testers report as covered
-    python coverage.py --dir .qa-swarm status
+    python coverage.py --dir .find-fix-repeat add items.json          add or extend the list (history is kept)
+    python coverage.py --dir .find-fix-repeat assign <round>          write each tester's list, least recently covered first
+    python coverage.py --dir .find-fix-repeat record <round> out.json mark what the testers report as covered
+    python coverage.py --dir .find-fix-repeat status
 
 items.json: {"items": [{"id", "tester", "priority": "must|should|could", "title"}]}
 out.json:   a list of {"covered": [ids]} objects, or {"result": [that list]}
@@ -87,7 +87,7 @@ class Coverage:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--dir", default=".qa-swarm", help="where the list and the assignments live")
+    parser.add_argument("--dir", default=".find-fix-repeat", help="where the list and the assignments live")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("add").add_argument("items")
     assign = sub.add_parser("assign")

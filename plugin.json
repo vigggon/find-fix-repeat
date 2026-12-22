@@ -1,13 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "qa-swarm",
+  "name": "find-fix-repeat",
   "description": "Run rounds of QA agents against your application, fix what they reproduce, and repeat until a round finds nothing.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "vigggon"
   },
-  "homepage": "https://github.com/vigggon/qa-swarm",
-  "repository": "https://github.com/vigggon/qa-swarm",
+  "homepage": "https://github.com/vigggon/find-fix-repeat",
+  "repository": "https://github.com/vigggon/find-fix-repeat",
   "license": "MIT",
   "keywords": [
     "qa",

@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "skills" / "qa-swarm" / "scripts" / "coverage.py"
+SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "skills" / "find-fix-repeat" / "scripts" / "coverage.py"
 
 ITEMS = {"items": [
     {"id": "auth-1", "tester": "attacker", "priority": "must", "title": "Sign in"},

@@ -1,8 +1,8 @@
 {
-  "name": "qa-swarm",
+  "name": "find-fix-repeat",
   "plugins": [
     {
-      "name": "qa-swarm",
+      "name": "find-fix-repeat",
       "source": {
         "source": "local",
         "path": "./"

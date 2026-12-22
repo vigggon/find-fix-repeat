@@ -1,9 +1,9 @@
 ---
-name: qa-swarm
-description: Use when asked to run a QA swarm, a fleet of testing agents, repeated QA rounds, or to "test everything and fix the bugs until there are none" on a whole application.
+name: find-fix-repeat
+description: Use when asked to find, fix and repeat, to run a QA swarm or a fleet of testing agents, repeated QA rounds, or to "test everything and fix the bugs until there are none" on a whole application.
 ---
 
-# QA swarm
+# Find, fix, repeat
 
 Testers with different points of view use the running product, fixers repair what they reproduce, and rounds repeat until one finds nothing. The hard part is not finding bugs; it is covering everything, keeping parallel work from colliding, and keeping rounds fast.
 
@@ -34,14 +34,14 @@ One item per feature or surface that a person can exercise, each owned by one te
 The script is `scripts/coverage.py` in the folder that holds this file; run it by that folder's full path (`<skill folder>` below).
 
 ```
-python <skill folder>/scripts/coverage.py --dir .qa-swarm add items.json
-python <skill folder>/scripts/coverage.py --dir .qa-swarm assign <round>
-python <skill folder>/scripts/coverage.py --dir .qa-swarm record <round> <results file>
+python <skill folder>/scripts/coverage.py --dir .find-fix-repeat add items.json
+python <skill folder>/scripts/coverage.py --dir .find-fix-repeat assign <round>
+python <skill folder>/scripts/coverage.py --dir .find-fix-repeat record <round> <results file>
 ```
 
 `items.json` is `{"items": [{"id", "tester", "priority": "must|should|could", "title"}]}`; `tester` matches the name in `args.testers`. `assign` gives each tester 45 items (`--per-tester` changes it) and `status` counts them.
 
-Items come back least recently covered first. An item counts only if it was exercised in the running product, never by reading code. Commit `.qa-swarm/coverage.tsv`: it is what stops rounds from testing the same corners.
+Items come back least recently covered first. An item counts only if it was exercised in the running product, never by reading code. Commit `.find-fix-repeat/coverage.tsv`: it is what stops rounds from testing the same corners.
 
 ## 3. Run a round
 

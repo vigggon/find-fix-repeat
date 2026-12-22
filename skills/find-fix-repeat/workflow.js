@@ -1,5 +1,5 @@
 export const meta = {
-  name: 'qa-swarm',
+  name: 'find-fix-repeat',
   description: 'QA testers in parallel; each report with bugs goes straight to a fixer in a persistent worktree',
   phases: [{ title: 'QA' }, { title: 'Fix' }],
 }

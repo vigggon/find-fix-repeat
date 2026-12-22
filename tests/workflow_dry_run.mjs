@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const source = readFileSync(new URL('../skills/qa-swarm/workflow.js', import.meta.url), 'utf8').replace('export const meta', 'const meta')
+const source = readFileSync(new URL('../skills/find-fix-repeat/workflow.js', import.meta.url), 'utf8').replace('export const meta', 'const meta')
 const run = new (Object.getPrototypeOf(async () => {}).constructor)('args', 'agent', 'pipeline', source)
 
 const prompts = []
@@ -20,7 +20,7 @@ const pipeline = (items, ...stages) =>
 
 const out = await run(
   {
-    round: 3, repo: '/repo', head: 'abc123', coverageDir: '/repo/.qa-swarm',
+    round: 3, repo: '/repo', head: 'abc123', coverageDir: '/repo/.find-fix-repeat',
     testers: [{ name: 'clean', brief: 'a daily user' }, { name: 'attacker', brief: 'an attacker' }],
     ids: [{ label: 'migration', start: 100, size: 5 }],
   },
@@ -32,7 +32,7 @@ assert.equal(out[0].branch, undefined)
 assert.equal(out[1].branch, 'qa3-slot-2')
 assert.equal(prompts.filter((p) => p.phase === 'Fix').length, 1)
 assert.match(prompts.find((p) => p.phase === 'Fix').prompt, /migration 105\.\.109/)
-assert.match(prompts[0].prompt, /\.qa-swarm\/round-3\/clean\.md/)
+assert.match(prompts[0].prompt, /\.find-fix-repeat\/round-3\/clean\.md/)
 assert.match(prompts[0].prompt, /never a shared, staging or production system/)
 assert.equal(out[1].report, 'it breaks')
 console.log('workflow dry run: ok')

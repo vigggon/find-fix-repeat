@@ -16,23 +16,23 @@ class Packaging(unittest.TestCase):
     def test_every_manifest_has_the_same_name_and_version(self):
         versions = {load(p)["version"] for p in MANIFESTS} | {load(p)["plugins"][0]["version"] for p in MARKETPLACES}
         self.assertEqual(len(versions), 1, versions)
-        self.assertEqual({load(p)["name"] for p in MANIFESTS + MARKETPLACES}, {"qa-swarm"})
+        self.assertEqual({load(p)["name"] for p in MANIFESTS + MARKETPLACES}, {"find-fix-repeat"})
 
     def test_the_skill_finds_its_files_by_relative_path(self):
-        text = (ROOT / "skills/qa-swarm/SKILL.md").read_text(encoding="utf-8")
+        text = (ROOT / "skills/find-fix-repeat/SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("CLAUDE_PLUGIN_ROOT", text)
         for name in ("scripts/coverage.py", "workflow.js"):
             self.assertIn(name, text)
-            self.assertTrue((ROOT / "skills/qa-swarm" / name).is_file(), name)
+            self.assertTrue((ROOT / "skills/find-fix-repeat" / name).is_file(), name)
 
     def test_the_skill_says_how_to_run_a_round_without_a_workflow_tool(self):
-        text = (ROOT / "skills/qa-swarm/SKILL.md").read_text(encoding="utf-8")
+        text = (ROOT / "skills/find-fix-repeat/SKILL.md").read_text(encoding="utf-8")
         for needed in ("invoke_subagent", "spawn_subagent", "spawn_agent", "testerPrompt", "fixerPrompt"):
             self.assertIn(needed, text)
 
     def test_codex_finds_the_plugin_at_the_repository_root(self):
         entry = load(".agents/plugins/marketplace.json")["plugins"][0]
-        self.assertEqual((entry["name"], entry["source"]), ("qa-swarm", {"source": "local", "path": "./"}))
+        self.assertEqual((entry["name"], entry["source"]), ("find-fix-repeat", {"source": "local", "path": "./"}))
         self.assertIn("agent-plugins.org", load("plugin.json")["$schema"])
 
 
