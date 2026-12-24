@@ -8,8 +8,9 @@ export const meta = {
 //   round        number
 //   repo         absolute path of the repository
 //   head         commit the round tests and fixes start from
-//   summary      what earlier rounds found and fixed (kept short)
-//   testers      [{ name, brief }]  one per role; `name` matches the tester names in the coverage list
+//   summary      what the last round found and fixed, and the commits of the fixes (kept short)
+//   testers      [{ name, area, persona }]  `name` matches the tester names in the coverage list; `area` stays the same in every
+//                round; `persona` is new in every round: two or three people, one after another, and what each of them does
 //   testerNotes  how to start an isolated instance, seed it, accounts, what to read, what is out of bounds
 //   fixerNotes   conventions: where accepted defects go, which checks to run, how to commit
 //   ids          [{ label, start, size }]  reserved number ranges, e.g. { label: 'migration', start: 120, size: 5 }
@@ -17,14 +18,18 @@ export const meta = {
 
 const { round, repo, head, summary = '', testers, testerNotes = '', fixerNotes = '', ids = [], coverageDir } = args
 
-const testerPrompt = (t) => `You are a QA tester. Your role: ${t.brief}
+for (const t of testers) if (!t.area || !t.persona) throw new Error(`tester ${t.name} needs an area and a persona written for round ${round}`)
+
+const testerPrompt = (t) => `You are a QA tester. Your area: ${t.area}
+
+Who you are this round, one after another: ${t.persona}
 
 Repository ${repo}, commit ${head}. Round ${round}. ${summary}
-
-Use the running product like a person in your role would. Work only against the instance you start yourself on disposable data, never a shared, staging or production system. If others may change this checkout while you run, use your own worktree of that commit. Predict what each action should do before doing it. Do not edit, commit or push anything.
+${summary ? 'Look first at the fixes of the last round in your area and at what stands beside them: a fix can break its neighbour.\n' : ''}
+Use the running product as each of these people would. Work only against the instance you start yourself on disposable data, never a shared, staging or production system. If others may change this checkout while you run, use your own worktree of that commit. Predict what each action should do before doing it. Do not edit, commit or push anything.
 ${testerNotes}
 
-Coverage: read ${coverageDir}/round-${round}/${t.name}.md first. Work through those items in order before exploring freely, and spend at least two thirds of your effort on them. An item counts as covered only if you exercised it in the running product, never by reading code. List in "covered" the ids you exercised, only those.
+Coverage: read ${coverageDir}/round-${round}/${t.name}.md first. Work through those items in order, as the people above, before exploring freely, and spend at least two thirds of your effort on them. An item counts as covered only if you exercised it in the running product, never by reading code. List in "covered" the ids you exercised, only those.
 
 Report only bugs you reproduced twice: severity (high = data loss, security leak, crash or a core flow unusable), exact steps, expected, actual, evidence. No matters of taste, nothing already recorded as an accepted defect or a decision. Stop every process and remove every database or container you started.
 

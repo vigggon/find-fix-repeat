@@ -1,6 +1,6 @@
 # find-fix-repeat
 
-A plugin for Claude Code, Codex, Cursor / Grok Build and Antigravity that runs rounds of QA agents against your application. Testers with different roles use the running product, fixers repair what they reproduce, and rounds repeat until one finds nothing.
+A plugin for Claude Code, Codex, Cursor / Grok Build and Antigravity that runs rounds of QA agents against your application. Each tester owns one area of the product and plays new people in every round. Fixers repair what the testers reproduce, and rounds repeat until two in a row find nothing.
 
 ## Install
 
@@ -39,11 +39,12 @@ Then ask: "Find, fix and repeat on this project."
 
 ## What happens
 
-1. The agent reads your project and proposes tester roles for it. You adjust them.
+1. The agent reads your project and splits it into areas, one per tester. You adjust them.
 2. It builds a coverage list, so every feature gets tested and no round repeats the same corners.
-3. Testers run in parallel, each on its own instance. A bug must be reproduced twice.
-4. Each tester's bugs go to a fixer in its own git worktree: failing test first, then the whole class of the flaw.
-5. Branches are merged and verified, and the next round starts, until a round is clean.
+3. For every round it writes new personas, such as an auditor who exports everything or a phone user with touch only. The areas stay, the people change, so each round looks from an angle nobody has tried.
+4. Testers run in parallel, each on its own instance, and start with the last round's fixes. A bug must be reproduced twice.
+5. Each tester's bugs go to a fixer in its own git worktree: failing test first, then the whole class of the flaw.
+6. Branches are merged and verified, and the next round starts, until two rounds in a row are clean.
 
 ## Before you run it
 

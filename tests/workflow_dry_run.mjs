@@ -21,7 +21,8 @@ const pipeline = (items, ...stages) =>
 const out = await run(
   {
     round: 3, repo: '/repo', head: 'abc123', coverageDir: '/repo/.find-fix-repeat',
-    testers: [{ name: 'clean', brief: 'a daily user' }, { name: 'attacker', brief: 'an attacker' }],
+    summary: 'Round 2 fixed the totals.',
+    testers: [{ name: 'clean', area: 'invoices', persona: 'a bookkeeper, then an auditor' }, { name: 'accounts', area: 'sign-in', persona: 'an attacker' }],
     ids: [{ label: 'migration', start: 100, size: 5 }],
   },
   agent,
@@ -35,4 +36,8 @@ assert.match(prompts.find((p) => p.phase === 'Fix').prompt, /migration 105\.\.10
 assert.match(prompts[0].prompt, /\.find-fix-repeat\/round-3\/clean\.md/)
 assert.match(prompts[0].prompt, /never a shared, staging or production system/)
 assert.equal(out[1].report, 'it breaks')
+assert.match(prompts[0].prompt, /Your area: invoices/)
+assert.match(prompts[0].prompt, /this round, one after another: a bookkeeper, then an auditor/)
+assert.match(prompts[0].prompt, /a fix can break its neighbour/)
+await assert.rejects(run({ round: 4, repo: '/repo', head: 'a', coverageDir: '/c', testers: [{ name: 'x', area: 'y' }] }, agent, pipeline), /persona written for round 4/)
 console.log('workflow dry run: ok')

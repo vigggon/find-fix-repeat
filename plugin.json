@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "find-fix-repeat",
-  "description": "Run rounds of QA agents against your application, fix what they reproduce, and repeat until a round finds nothing.",
-  "version": "0.4.0",
+  "description": "Run rounds of QA agents against your application, fix what they reproduce, and repeat until two rounds in a row find nothing.",
+  "version": "0.5.0",
   "author": {
     "name": "vigggon"
   },
