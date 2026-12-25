@@ -30,6 +30,11 @@ class Packaging(unittest.TestCase):
         for needed in ("invoke_subagent", "spawn_subagent", "spawn_agent", "testerPrompt", "fixerPrompt"):
             self.assertIn(needed, text)
 
+    def test_the_user_chooses_when_to_stop(self):
+        text = (ROOT / "skills/find-fix-repeat/SKILL.md").read_text(encoding="utf-8")
+        for needed in ("stop-rule", "--level medium", "--level low", "--level high", "--max-rounds", "--budget"):
+            self.assertIn(needed, text)
+
     def test_codex_finds_the_plugin_at_the_repository_root(self):
         entry = load(".agents/plugins/marketplace.json")["plugins"][0]
         self.assertEqual((entry["name"], entry["source"]), ("find-fix-repeat", {"source": "local", "path": "./"}))

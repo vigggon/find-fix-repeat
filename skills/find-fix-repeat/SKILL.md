@@ -5,12 +5,31 @@ description: Use when asked to find, fix and repeat, to run a QA swarm or a flee
 
 # Find, fix, repeat
 
-Each tester owns one area of the product and plays new people in every round. Fixers repair what the testers reproduce, and rounds repeat until two in a row find nothing. The hard part is not finding bugs; it is covering everything, keeping parallel work from colliding, and keeping rounds fast.
+Each tester owns one area of the product and plays new people in every round. Fixers repair what the testers reproduce, and rounds repeat until the stop rule the user chose is met. The hard part is not finding bugs; it is covering everything, keeping parallel work from colliding, and keeping rounds fast.
 
-**Before the first round, get a yes on three things:**
-- **Cost.** Each round is up to two agents per area. On a large app, one five-tester round with no fixes used about 1.5 million tokens and an hour. Ask for a cap on rounds or spend.
+**Before the first round, settle four things with the user:**
+- **Cost.** Each round is up to two agents per area. On a large app, one five-tester round with no fixes used about 1.5 million tokens and an hour.
+- **When to stop.** Let them choose from the table below.
 - **Where testing happens.** Only instances you start yourselves, on disposable data. Never staging or production.
 - **What you may change.** Commits, worktrees, branches and local merges. Never push unless they say so.
+
+Every bug is rated and, unless the user says otherwise, fixed. The level only decides whether a round counts as clean:
+
+| Level | Meaning |
+|---|---|
+| high | data loss, a security leak, a crash or a core flow that cannot be used |
+| medium | a feature works wrongly, or a page misleads or hinders the person |
+| low | it looks wrong, but the person can read and use everything |
+
+| The user wants | Stops after two rounds in a row with | Set with |
+|---|---|---|
+| **No serious bugs** (recommend this) | no high or medium bugs | `stop-rule --level medium` |
+| Nothing dangerous, soon | no high bugs | `stop-rule --level high` |
+| No bugs at all; on a large app this may never happen | no bugs of any level | `stop-rule --level low` |
+
+Any of them can also have limits, and on a large app should: `--max-rounds 5` and `--budget "5 million tokens"`. `--in-a-row 1` or `3` changes the number of clean rounds. If the user has already said when to stop, set that without asking again.
+
+Whatever the rule, every item on the coverage list must also have been covered once; tell the user, because on a large app that can take extra rounds. If they do not want low bugs fixed, say in `fixerNotes` that low bugs are only recorded as accepted defects.
 
 ## 1. Read the project, then propose areas
 
@@ -26,11 +45,12 @@ The script is `scripts/coverage.py` in the folder that holds this file; run it b
 python <skill folder>/scripts/coverage.py --dir .find-fix-repeat add items.json
 python <skill folder>/scripts/coverage.py --dir .find-fix-repeat assign <round>
 python <skill folder>/scripts/coverage.py --dir .find-fix-repeat record <round> <results file>
+python <skill folder>/scripts/coverage.py --dir .find-fix-repeat stop-rule --level medium --max-rounds 5
 ```
 
 `items.json` is `{"items": [{"id", "tester", "priority": "must|should|could", "title"}]}`; `tester` matches the name in `args.testers`. `assign` writes 45 items per tester (`--per-tester` changes it) to `.find-fix-repeat/round-<n>/<tester>.md`, and `status` counts what is covered. `args.coverageDir` is the absolute path of `.find-fix-repeat`.
 
-Items come back least recently covered first. An item counts only if it was exercised in the running product, never by reading code. Commit `.find-fix-repeat/coverage.tsv`: it is what stops rounds from testing the same corners.
+Items come back least recently covered first. An item counts only if it was exercised in the running product, never by reading code. Commit `coverage.tsv`, `rounds.tsv` and `stop-rule.json` in `.find-fix-repeat`: they stop rounds from testing the same corners, and keep the counts and the rule when the conversation is gone.
 
 ## 3. Write new personas for every round
 
@@ -61,7 +81,7 @@ Take ideas from what this product is:
 `workflow.js` in this folder holds the prompts and documents their inputs at the top.
 
 - **With a Workflow tool (Claude Code):** run it, passing those inputs as `args`. It runs the testers in parallel and sends each report with bugs straight to that tester's fixer.
-- **Without one:** build each prompt from `testerPrompt` and `fixerPrompt` in that file and give it to your own subagent tool (Codex `spawn_agent`, Antigravity `invoke_subagent`, Grok Build `spawn_subagent`, Cursor the Task tool, Claude Code Agent). Start all testers together; when one reports bugs, start its fixer. Then write `[{"tester", "bugs", "covered"}]` to the results file for `record`. If your tool cannot run agents in parallel, run the testers one after another and say that the round will take longer.
+- **Without one:** build each prompt from `testerPrompt` and `fixerPrompt` in that file and give it to your own subagent tool (Codex `spawn_agent`, Antigravity `invoke_subagent`, Grok Build `spawn_subagent`, Cursor the Task tool, Claude Code Agent). Start all testers together; when one reports bugs, start its fixer. Then write `[{"tester", "high", "medium", "low", "covered"}]` to the results file for `record`. If your tool cannot run agents in parallel, run the testers one after another and say that the round will take longer.
 
 In `testerNotes` and `fixerNotes`, give each tester by name its own ports, database and test accounts, and say how to drive the product (its test tools are fine to drive with; a passing suite is not coverage). Add `.claude/worktrees/` to `.gitignore`. Move the `ids` ranges on every round; drop `ids` where numbering cannot collide (hash revisions).
 
@@ -80,11 +100,22 @@ Merge one fixer branch at a time. Full CI takes the longest, so run it **every s
 
 Record coverage before merging, so a failed merge does not lose it. On a merge conflict, resolve it keeping both fixes and rerun both fixes' tests. A failed full CI is fixed before the next round starts. Put the fixed bugs in the next round's `summary`: testers look at those fixes and at what stands beside them first, because a fix can break its neighbour.
 
-## 6. Stop rule
+## 6. Stop or go on
 
-Stop when **two rounds in a row** find no bugs from any tester, the second with new personas, and every item has been covered at least once. One bug, however small, starts the count over. A round where a tester or fixer did not report is not clean: rerun it. If the clean rounds followed code changes without a full CI run, run it first. Do not stop because rounds feel quiet: ask the user if the counts stop falling after several rounds, or a fix needs a product decision.
+`record` counts the round per level, keeps it in `rounds.tsv` and ends with a verdict by the user's rule:
 
-Tell the user the count per round as it happens, including when it goes up. It usually does when coverage or personas reach something new.
+- **CONTINUE**: run the next round, with the next number. With a budget, check first that the round fits in what is left; if it does not, stop.
+- **STOP: ... in a row**: the rule is met and every item has been covered. The last fixes had no round after them: run the full CI, and tell the user that no tester has tried those fixes.
+- **STOP: the limit ...**: say that it stopped at the limit and is not clean, with the last counts.
+- **no stop rule yet**: ask the user.
+
+"(incomplete)" after the counts means that a tester or fixer did not report. That round is never clean. Finish any missing fixes, and go on with a new round number: recording the same round again replaces its counts and would hide what it found.
+
+If a fixer showed that a report was wrong or the behaviour intended, take that bug out of the counts in the results file before you record it, and tell the user which one and why.
+
+Never change the rule or a severity to reach a stop; only the user changes the rule, at any time, by the same command. If code changed since the last full CI run, run it before you call the run finished.
+
+After each round tell the user the count per level, such as "round 4: 0 high, 3 medium, 9 low", including when it goes up. It usually does when coverage or personas reach something new. If the counts stop falling for several rounds, say so and ask whether to go on, change the rule or stop.
 
 ## Keep it fast and small
 

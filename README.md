@@ -1,6 +1,6 @@
 # find-fix-repeat
 
-A plugin for Claude Code, Codex, Cursor / Grok Build and Antigravity that runs rounds of QA agents against your application. Each tester owns one area of the product and plays new people in every round. Fixers repair what the testers reproduce, and rounds repeat until two in a row find nothing.
+A plugin for Claude Code, Codex, Cursor / Grok Build and Antigravity that runs rounds of QA agents against your application. Each tester owns one area of the product and plays new people in every round. Fixers repair what the testers reproduce, and rounds repeat until the stop rule you chose is met.
 
 ## Install
 
@@ -42,9 +42,19 @@ Then ask: "Find, fix and repeat on this project."
 1. The agent reads your project and splits it into areas, one per tester. You adjust them.
 2. It builds a coverage list, so every feature gets tested and no round repeats the same corners.
 3. For every round it writes new personas, such as an auditor who exports everything or a phone user with touch only. The areas stay, the people change, so each round looks from an angle nobody has tried.
-4. Testers run in parallel, each on its own instance, and start with the last round's fixes. A bug must be reproduced twice.
+4. Testers run in parallel, each on its own instance, and start with the last round's fixes. A bug must be reproduced twice and is rated high, medium or low.
 5. Each tester's bugs go to a fixer in its own git worktree: failing test first, then the whole class of the flaw.
-6. Branches are merged and verified, and the next round starts, until two rounds in a row are clean.
+6. Branches are merged and verified, and the next round starts, until your stop rule is met.
+
+## You choose when it stops
+
+| You want | It stops after two rounds in a row with |
+|---|---|
+| No serious bugs (recommended) | no high or medium bugs |
+| Nothing dangerous, soon | no high bugs |
+| No bugs at all | no bugs of any level; on a large app this may never happen |
+
+You can add a maximum number of rounds and a budget. Bugs of every level are fixed; the level only decides whether a round counts as clean.
 
 ## Before you run it
 

@@ -31,9 +31,13 @@ ${testerNotes}
 
 Coverage: read ${coverageDir}/round-${round}/${t.name}.md first. Work through those items in order, as the people above, before exploring freely, and spend at least two thirds of your effort on them. An item counts as covered only if you exercised it in the running product, never by reading code. List in "covered" the ids you exercised, only those.
 
-Report only bugs you reproduced twice: severity (high = data loss, security leak, crash or a core flow unusable), exact steps, expected, actual, evidence. No matters of taste, nothing already recorded as an accepted defect or a decision. Stop every process and remove every database or container you started.
+Report only bugs you reproduced twice: severity, exact steps, expected, actual, evidence. Severity decides when the run stops, so rate what it does to the person and neither raise nor lower it:
+- high = data loss, a security leak, a crash or a core flow that cannot be used
+- medium = a feature works wrongly, or a page misleads or hinders the person
+- low = it looks wrong, but the person can read and use everything
+No matters of taste, nothing already recorded as an accepted defect or a decision. Stop every process and remove every database or container you started.
 
-Final message: the bugs ordered by severity, or exactly NO BUGS FOUND and what you covered.`
+Final message: the bugs ordered by severity, with the number of each level, or exactly NO BUGS FOUND and what you covered.`
 
 const ranges = (slot) =>
   ids.map((r) => `${r.label} ${r.start + slot * r.size}..${r.start + slot * r.size + r.size - 1}`).join(', ')
@@ -52,9 +56,11 @@ ${report}`
 
 const schema = {
   type: 'object',
-  required: ['bugs', 'report', 'covered'],
+  required: ['high', 'medium', 'low', 'report', 'covered'],
   properties: {
-    bugs: { type: 'integer', description: 'number of reproduced bugs; 0 means NO BUGS FOUND' },
+    high: { type: 'integer', minimum: 0, description: 'number of reproduced high bugs' },
+    medium: { type: 'integer', minimum: 0, description: 'number of reproduced medium bugs' },
+    low: { type: 'integer', minimum: 0, description: 'number of reproduced low bugs; all three 0 means NO BUGS FOUND' },
     report: { type: 'string', description: 'the full final message' },
     covered: { type: 'array', items: { type: 'string' }, description: 'ids from the assigned list that were actually exercised' },
   },
@@ -65,11 +71,13 @@ return await pipeline(
   (t) => agent(testerPrompt(t), { label: `qa${round}:${t.name}`, phase: 'QA', schema }),
   async (found, t, i) => {
     if (!found) return { tester: t.name, failed: 'tester did not report' }
-    if (found.bugs === 0) return { tester: t.name, bugs: 0, covered: found.covered }
+    const { high, medium, low } = found
+    const bugs = high + medium + low
+    if (bugs === 0) return { tester: t.name, bugs, high, medium, low, covered: found.covered }
     const fix = await agent(fixerPrompt(i, found.report), { label: `fix${round}:${t.name}`, phase: 'Fix' })
     return {
       tester: t.name,
-      bugs: found.bugs,
+      bugs, high, medium, low,
       covered: found.covered,
       report: found.report,
       branch: `qa${round}-slot-${i + 1}`,

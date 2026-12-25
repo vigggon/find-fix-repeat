@@ -9,7 +9,7 @@ const prompts = []
 const agent = async (prompt, opts) => {
   prompts.push({ prompt, ...opts })
   if (opts.phase === 'Fix') return 'fixed'
-  return { bugs: opts.label.endsWith(':clean') ? 0 : 1, report: 'it breaks', covered: ['a-1'] }
+  return { high: 0, medium: opts.label.endsWith(':clean') ? 0 : 1, low: opts.label.endsWith(':clean') ? 0 : 2, report: 'it breaks', covered: ['a-1'] }
 }
 const pipeline = (items, ...stages) =>
   Promise.all(items.map(async (item, i) => {
@@ -30,6 +30,10 @@ const out = await run(
 )
 assert.equal(out[0].bugs, 0)
 assert.equal(out[0].branch, undefined)
+assert.deepEqual([out[1].bugs, out[1].high, out[1].medium, out[1].low], [3, 0, 1, 2])
+assert.match(prompts[0].prompt, /high = .*data loss/)
+assert.match(prompts[0].prompt, /medium = /)
+assert.match(prompts[0].prompt, /low = /)
 assert.equal(out[1].branch, 'qa3-slot-2')
 assert.equal(prompts.filter((p) => p.phase === 'Fix').length, 1)
 assert.match(prompts.find((p) => p.phase === 'Fix').prompt, /migration 105\.\.109/)
