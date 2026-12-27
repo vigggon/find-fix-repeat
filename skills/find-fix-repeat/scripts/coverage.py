@@ -7,7 +7,7 @@
     python coverage.py --dir .find-fix-repeat status
 
 items.json: {"items": [{"id", "tester", "priority": "must|should|could", "title"}]}
-out.json:   a list of {"tester", "high", "medium", "low", "covered": [ids]} objects, or {"result": [that list]}
+out.json:   a list of {"tester", "high", "medium", "low", "covered": [ids], "fix": what the fixer said} objects, or {"result": [that list]}
 stop-rule:  a bug of --level or worse starts the count of clean rounds over (low: any bug does)
 """
 import argparse
@@ -95,10 +95,12 @@ class Coverage:
         return found
 
     def count(self, rnd, results):
-        """Counts the bugs of a round. It is complete when every tester of the list reported a number for each level, and so did the fixers."""
+        """Counts the bugs of a round. It is complete when every tester of the list reported a number for each level, and every bug found has a fixer's report."""
         reports = [r for r in results if r and not r.get("failed") and all(isinstance(r.get(level), int) for level in LEVELS)]
         silent = {r["tester"] for r in self.rows.values()} - {r.get("tester") for r in reports}
-        complete = len(reports) == len(results) and not silent and not any(r.get("fix") == "FIXER DID NOT REPORT" for r in reports)
+        complete = len(reports) == len(results) and not silent and not any(
+            r.get("fix") in (None, "", "FIXER DID NOT REPORT") if any(r[level] for level in LEVELS) else r.get("fix") == "FIXER DID NOT REPORT" for r in reports
+        )
         rounds = self.rounds()
         rounds[rnd] = {level: sum(r[level] for r in reports) for level in LEVELS} | {"complete": complete}
         lines = [ROUNDS_HEAD] + [
@@ -115,6 +117,8 @@ class Coverage:
         rule = {"level": level, "in_a_row": in_a_row, "max_rounds": max_rounds, "budget": budget}
         self.rule_file.write_text(json.dumps(rule, indent=2) + "\n", encoding="utf-8", newline="\n")
         print("stop rule:", json.dumps(rule))
+        if max_rounds:
+            print("A run that ends at the limit ends with fixes that nobody has tried: tell the user, and keep room for one short check of them.")
 
     def verdict(self):
         if not self.rule_file.exists():

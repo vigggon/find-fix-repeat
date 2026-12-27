@@ -27,7 +27,7 @@ class Packaging(unittest.TestCase):
 
     def test_the_skill_says_how_to_run_a_round_without_a_workflow_tool(self):
         text = (ROOT / "skills/find-fix-repeat/SKILL.md").read_text(encoding="utf-8")
-        for needed in ("invoke_subagent", "spawn_subagent", "spawn_agent", "testerPrompt", "fixerPrompt"):
+        for needed in ("invoke_subagent", "spawn_subagent", "spawn_agent", "prompts.mjs"):
             self.assertIn(needed, text)
 
     def test_the_user_chooses_when_to_stop(self):

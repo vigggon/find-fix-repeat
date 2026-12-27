@@ -63,7 +63,8 @@ class Coverage(unittest.TestCase):
     def round(self, rnd, high=0, medium=0, low=0, **changes):
         """Records a round where the attacker found this and the daily user nothing; both covered all they own."""
         results = [
-            {"tester": "attacker", "high": high, "medium": medium, "low": low, "covered": ["auth-1", "auth-2"], **changes},
+            {"tester": "attacker", "high": high, "medium": medium, "low": low, "covered": ["auth-1", "auth-2"],
+             **({"fix": "fixed"} if high + medium + low else {}), **changes},
             {"tester": "daily-user", "high": 0, "medium": 0, "low": 0, "covered": ["iss-1", "iss-2"]},
         ]
         (self.dir / "out.json").write_text(json.dumps(results), encoding="utf-8")
@@ -101,6 +102,14 @@ class Coverage(unittest.TestCase):
         self.assertIn("CONTINUE", self.round(2, fix="FIXER DID NOT REPORT"))
         (self.dir / "out.json").write_text(json.dumps([{"tester": "attacker", "high": 0, "medium": 0, "low": 0, "covered": []}]), encoding="utf-8")
         self.assertIn("CONTINUE", self.run_cli("record", "3", str(self.dir / "out.json")).stdout)
+
+    def test_bugs_without_a_word_of_a_fixer_are_not_finished(self):
+        self.rule("--level", "high", "--in-a-row", "1")
+        self.assertIn("incomplete", self.round(1, low=1, fix=None))
+
+    def test_a_limit_of_rounds_warns_of_untried_fixes(self):
+        self.assertIn("nobody has tried", self.rule("--level", "medium", "--max-rounds", "2").stdout)
+        self.assertNotIn("nobody has tried", self.rule("--level", "medium").stdout)
 
     def test_a_report_without_counts_is_not_taken_for_clean(self):
         self.rule("--level", "low", "--in-a-row", "1")

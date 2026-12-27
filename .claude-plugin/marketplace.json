@@ -8,7 +8,7 @@
     {
       "name": "find-fix-repeat",
       "description": "Rounds of QA agents that test, fix and repeat until the stop rule you choose is met.",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "source": "./"
     }
   ]

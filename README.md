@@ -33,7 +33,7 @@ grok plugin install find-fix-repeat --trust
 agy plugin install https://github.com/vigggon/find-fix-repeat
 ```
 
-The install steps follow each tool's documentation. None has been tried yet with this plugin: please open an issue if one fails.
+The install in Claude Code has been tried. The others follow each tool's documentation and have not: please open an issue if one fails.
 
 Then ask: "Find, fix and repeat on this project."
 
@@ -46,6 +46,8 @@ Then ask: "Find, fix and repeat on this project."
 5. Each tester's bugs go to a fixer in its own git worktree: failing test first, then the whole class of the flaw.
 6. Branches are merged and verified, and the next round starts, until your stop rule is met.
 
+**Small product?** If one agent can read all its code, the skill starts with one agent that does that, and runs rounds only if you want more.
+
 ## You choose when it stops
 
 | You want | It stops after two rounds in a row with |
@@ -54,13 +56,27 @@ Then ask: "Find, fix and repeat on this project."
 | Nothing dangerous, soon | no high bugs |
 | No bugs at all | no bugs of any level; on a large app this may never happen |
 
-You can add a maximum number of rounds and a budget. Bugs of every level are fixed; the level only decides whether a round counts as clean.
+You can add a maximum number of rounds and a budget. Bugs of every level are fixed; the level only decides whether a round counts as clean. If a run ends at its maximum number of rounds, one tester tries the last fixes and the result is called "not clean".
+
+## What we measured
+
+A small mail tool of about 4,000 lines, with 8 bugs planted that its 90 tests did not catch. One run of each, so read it as a hint, not as proof.
+
+| | One agent, no skill | This plugin, two rounds |
+|---|---|---|
+| Bugs found | 18 | 43 |
+| Of the 8 planted | 8 | 7 |
+| Time | 25 minutes | 55 minutes |
+
+The run found more than twice as many bugs, one of them a mistyped search filter that emptied the whole mailbox, but it missed one that reading the code shows. That is why small products now start with one agent, and why testers read code too. With that change, one tester on one of the four areas found the missed bug, and missed two others that the run had found. No single pass finds everything.
 
 ## Before you run it
 
 - **It costs a lot of tokens.** On a large app, one five-tester round used about 1.5 million tokens and an hour. The agent asks before starting.
 - Testers run your application and fixers change your code. Use it on a repository under git, against local or disposable data, never production.
-- Needs Python 3 for the coverage list, and subagents for parallel rounds (Claude Code can use its Workflow tool).
+- Needs Python 3 for the coverage list, Node to print the prompts in tools without workflows, and subagents for parallel rounds (Claude Code can use its Workflow tool).
+
+To clone a whole product, from documentation to testing, see [clone-any-saas](https://github.com/vigggon/clone-any-saas), which contains this skill.
 
 ## Development
 

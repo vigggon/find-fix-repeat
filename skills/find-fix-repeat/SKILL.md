@@ -31,6 +31,8 @@ Any of them can also have limits, and on a large app should: `--max-rounds 5` an
 
 Whatever the rule, every item on the coverage list must also have been covered once; tell the user, because on a large app that can take extra rounds. If they do not want low bugs fixed, say in `fixerNotes` that low bugs are only recorded as accepted defects.
 
+**Is the product small?** If one agent can read all its code, start with that: one agent that reads everything, tries it and fixes. In our trial on 4,000 lines it took half the time. Then run rounds if the user wants more than that: they found twice as many bugs, among them one that lost data.
+
 ## 1. Read the project, then propose areas
 
 Read the README, specs, routes, auth, data model and test commands. Split what the product does into 3 to 7 areas, such as "sign-in, settings and navigation" or "API, integrations, import and export". One tester owns each area, and the areas stay the same for the whole run. Let the user adjust them.
@@ -50,7 +52,7 @@ python <skill folder>/scripts/coverage.py --dir .find-fix-repeat stop-rule --lev
 
 `items.json` is `{"items": [{"id", "tester", "priority": "must|should|could", "title"}]}`; `tester` matches the name in `args.testers`. `assign` writes 45 items per tester (`--per-tester` changes it) to `.find-fix-repeat/round-<n>/<tester>.md`, and `status` counts what is covered. `args.coverageDir` is the absolute path of `.find-fix-repeat`.
 
-Items come back least recently covered first. An item counts only if it was exercised in the running product, never by reading code. Commit `coverage.tsv`, `rounds.tsv` and `stop-rule.json` in `.find-fix-repeat`: they stop rounds from testing the same corners, and keep the counts and the rule when the conversation is gone.
+Items come back least recently covered first. When testers cover everything in every round, the items are too large: split those where they name gaps. An item counts only if it was exercised in the running product, never by reading code. Commit `.find-fix-repeat`, except the `round-<n>` folders: they stop rounds from testing the same corners, and keep the counts and the rule when the conversation is gone.
 
 ## 3. Write new personas for every round
 
@@ -81,14 +83,16 @@ Take ideas from what this product is:
 `workflow.js` in this folder holds the prompts and documents their inputs at the top.
 
 - **With a Workflow tool (Claude Code):** run it, passing those inputs as `args`. It runs the testers in parallel and sends each report with bugs straight to that tester's fixer.
-- **Without one:** build each prompt from `testerPrompt` and `fixerPrompt` in that file and give it to your own subagent tool (Codex `spawn_agent`, Antigravity `invoke_subagent`, Grok Build `spawn_subagent`, Cursor the Task tool, Claude Code Agent). Start all testers together; when one reports bugs, start its fixer. Then write `[{"tester", "high", "medium", "low", "covered"}]` to the results file for `record`. If your tool cannot run agents in parallel, run the testers one after another and say that the round will take longer.
+- **Without one:** write those inputs to a file, print each prompt with `node <skill folder>/scripts/prompts.mjs args.json <tester>` (or `fix <slot> report.txt`) and give it to your own subagent tool (Codex `spawn_agent`, Antigravity `invoke_subagent`, Grok Build `spawn_subagent`, Cursor the Task tool, Claude Code Agent). Start all testers together; when one reports bugs, start its fixer. When the fixers are done, write `[{"tester", "high", "medium", "low", "covered", "fix"}]` to the results file for `record`; `fix` is what the fixer reported. If your tool cannot run agents in parallel, run the testers one after another and say that the round will take longer.
+
+On a small product testers meet the same bugs. Then wait for all reports, drop the duplicates, and split the bugs between the fixers by source file.
 
 In `testerNotes` and `fixerNotes`, give each tester by name its own ports, database and test accounts, and say how to drive the product (its test tools are fine to drive with; a passing suite is not coverage). Add `.claude/worktrees/` to `.gitignore`. Move the `ids` ranges on every round; drop `ids` where numbering cannot collide (hash revisions).
 
 What the prompts insist on, and why:
 
 - **Reproduced twice**, with steps, expected, actual, evidence. Unreproduced reports waste fixer time.
-- **Known issues are not bugs.** Point testers at the ledger of accepted defects and decisions, and have fixers add to it.
+- **Known issues are not bugs.** They are in `.find-fix-repeat/accepted-defects.md`, one line each, and in the project's own decisions. Testers read them, fixers add to them; when that file conflicts in a merge, keep both sides.
 - **Own instance per tester**: database, ports, accounts. Tear it all down after.
 - **Fix the class**: search for siblings of each flaw.
 - **Failing test first.**
@@ -96,9 +100,9 @@ What the prompts insist on, and why:
 
 ## 5. Merge and verify
 
-Merge one fixer branch at a time. Full CI takes the longest, so run it **every second round**; in between, run the fast checks (format, lint, types, build) and the changed tests. Run the fast checks before every push, including after a last-minute edit to docs or config.
+Merge one fixer branch at a time. If the full CI takes a few minutes, run it after every round. If it takes long, run it **every second round**; in between, run the fast checks (format, lint, types, build) and the changed tests. Run the fast checks before every push, including after a last-minute edit to docs or config.
 
-Record coverage before merging, so a failed merge does not lose it. On a merge conflict, resolve it keeping both fixes and rerun both fixes' tests. A failed full CI is fixed before the next round starts. Put the fixed bugs in the next round's `summary`: testers look at those fixes and at what stands beside them first, because a fix can break its neighbour.
+Record coverage before merging, so a failed merge does not lose it. On a merge conflict, resolve it keeping both fixes and rerun both fixes' tests. A failed full CI is fixed before the next round starts. A test that fails only sometimes is a bug too: fix it at once, or it costs a rerun in every round. Put the fixed bugs in the next round's `summary`: testers look at those fixes and at what stands beside them first, because a fix can break its neighbour.
 
 ## 6. Stop or go on
 
@@ -106,7 +110,7 @@ Record coverage before merging, so a failed merge does not lose it. On a merge c
 
 - **CONTINUE**: run the next round, with the next number. With a budget, check first that the round fits in what is left; if it does not, stop.
 - **STOP: ... in a row**: the rule is met and every item has been covered. The last fixes had no round after them: run the full CI, and tell the user that no tester has tried those fixes.
-- **STOP: the limit ...**: say that it stopped at the limit and is not clean, with the last counts.
+- **STOP: the limit ...**: nobody has tried the last fixes. Let one tester try only those, then say that it stopped at the limit and is not clean, with the last counts.
 - **no stop rule yet**: ask the user.
 
 "(incomplete)" after the counts means that a tester or fixer did not report. That round is never clean. Finish any missing fixes, and go on with a new round number: recording the same round again replaces its counts and would hide what it found.
