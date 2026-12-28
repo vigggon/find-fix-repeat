@@ -8,7 +8,7 @@ description: Use when asked to find, fix and repeat, to run a QA swarm or a flee
 Each tester owns one area of the product and plays new people in every round. Fixers repair what the testers reproduce, and rounds repeat until the stop rule the user chose is met. The hard part is not finding bugs; it is covering everything, keeping parallel work from colliding, and keeping rounds fast.
 
 **Before the first round, settle four things with the user:**
-- **Cost.** Each round is up to two agents per area. On a large app, one five-tester round with no fixes used about 1.5 million tokens and an hour.
+- **Cost.** Each round is up to two agents per area. On a large app, count on one to two million tokens and an hour or more for a five-tester round, before fixes.
 - **When to stop.** Let them choose from the table below.
 - **Where testing happens.** Only instances you start yourselves, on disposable data. Never staging or production.
 - **What you may change.** Commits, worktrees, branches and local merges. Never push unless they say so.
@@ -31,7 +31,7 @@ Any of them can also have limits, and on a large app should: `--max-rounds 5` an
 
 Whatever the rule, every item on the coverage list must also have been covered once; tell the user, because on a large app that can take extra rounds. If they do not want low bugs fixed, say in `fixerNotes` that low bugs are only recorded as accepted defects.
 
-**Is the product small?** If one agent can read all its code, start with that: one agent that reads everything, tries it and fixes. In our trial on 4,000 lines it took half the time. Then run rounds if the user wants more than that: they found twice as many bugs, among them one that lost data.
+**Is the product small?** If one agent can read all its code, start with that: one agent that reads everything, tries it and fixes. Then run rounds if the user wants more than that: they take longer and find more.
 
 ## 1. Read the project, then propose areas
 
@@ -125,6 +125,6 @@ After each round tell the user the count per level, such as "round 4: 0 high, 3 
 
 - **Reuse fixer worktrees** (one per area) and their build caches.
 - Fixers run only tests for what they changed; the full suite runs once, after merging.
-- **Watch the disk.** Agent worktrees with their build folders reached hundreds of gigabytes on a large Rust project. When the swarm ends, list the worktrees, show their size, and ask before removing; keep any with uncommitted work.
+- **Watch the disk.** Agent worktrees with their build folders can reach hundreds of gigabytes. When the swarm ends, list the worktrees, show their size, and ask before removing; keep any with uncommitted work.
 - **Pin tool versions** (language toolchain, package manager). An unpinned CI installs a newer one and fails on rules nobody saw locally.
 - Test settings tuned for a big machine (parallel workers, threads) time out on a small CI agent. Make them overridable.

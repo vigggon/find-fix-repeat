@@ -1,7 +1,7 @@
 {
   "name": "find-fix-repeat",
   "description": "Run rounds of QA agents against your application, fix what they reproduce, and repeat until the stop rule you choose is met.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "author": {
     "name": "vigggon"
   },
