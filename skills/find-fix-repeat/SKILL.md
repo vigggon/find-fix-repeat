@@ -94,6 +94,7 @@ What the prompts insist on, and why:
 - **Reproduced twice**, with steps, expected, actual, evidence. Unreproduced reports waste fixer time.
 - **Known issues are not bugs.** They are in `.find-fix-repeat/accepted-defects.md`, one line each, and in the project's own decisions. Testers read them, fixers add to them; when that file conflicts in a merge, keep both sides.
 - **Own instance per tester**: database, ports, accounts. Tear it all down after.
+- **Servers listen on 127.0.0.1 only.** On all addresses, each new copy of the server brings up a firewall question on the user's screen, several in every round, and opens the test instance to the network. Before round 1, find the setting that decides where the product listens and put it in `testerNotes` and `fixerNotes`; if there is none, propose adding one.
 - **Fix the class**: search for siblings of each flaw.
 - **Failing test first.**
 - **Reserved ID ranges per fixer** (migration numbers, issue ids, decision ids). Without them parallel fixers pick the same next number.

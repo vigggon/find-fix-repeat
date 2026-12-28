@@ -55,6 +55,7 @@ assert.match(fix, /no installed packages/)
 assert.match(fix, /accepted-defects\.md/)
 assert.match(prompts[0].prompt, /read the code of your area/)
 assert.match(prompts[0].prompt, /accepted-defects\.md/)
+for (const prompt of [prompts[0].prompt, fix]) assert.match(prompt, /listens on 127\.0\.0\.1 only/)
 prompts.length = 0
 const small = { round: 1, repo: '/repo', head: 'a', coverageDir: '/c', worktrees: '/elsewhere', summary: 'A mail tool.', testers: [{ name: 'accounts', area: 'y', persona: 'z' }] }
 await run(small, agent, pipeline)

@@ -21,6 +21,8 @@ const { round, repo, head, summary = '', testers, testerNotes = '', fixerNotes =
 
 for (const t of testers) if (!t.area || !t.persona) throw new Error(`tester ${t.name} needs an area and a persona written for round ${round}`)
 
+const localOnly = `This computer belongs to a person who is working on it. Every server you start, also a mock or a test server, listens on 127.0.0.1 only, never on 0.0.0.0 or all addresses (for Docker: -p 127.0.0.1:<port>:<port>): otherwise the firewall asks them a question each time, and the test instance is open to the network. If a program cannot be told where to listen, start it from the same file path every time, not from a new copy. Start builds, servers and browsers at low priority where the system allows it.`
+
 const testerPrompt = (t) => `You are a QA tester. Your area: ${t.area}
 
 Who you are this round, one after another: ${t.persona}
@@ -28,6 +30,7 @@ Who you are this round, one after another: ${t.persona}
 Repository ${repo}, commit ${head}. Round ${round}. ${summary}
 ${summary && round > 1 ? 'Look first at the fixes of the last round in your area and at what stands beside them: a fix can break its neighbour.\n' : ''}
 Use the running product as each of these people would. Work only against the instance you start yourself on disposable data, never a shared, staging or production system. If others may change this checkout while you run, use your own worktree of that commit. Predict what each action should do before doing it. Do not edit, commit or push anything.
+${localOnly}
 ${testerNotes}
 
 Coverage: read ${coverageDir}/round-${round}/${t.name}.md first. Work through those items in order, as the people above, before exploring freely, and spend at least two thirds of your effort on them. An item counts as covered only if you exercised it in the running product, never by reading code. List in "covered" the ids you exercised, only those.
@@ -50,6 +53,7 @@ const fixerPrompt = (slot, report) => `Fix the confirmed bugs below. Work only i
 For each bug: write a test and see it fail, fix, see it pass. Then search for the same flaw elsewhere and fix the whole class. If a report is wrong or the behaviour is intended, record a one-line decision instead. What stays as it is goes into ${coverageDir.split(/[\\/]/).pop()}/accepted-defects.md of your worktree, one line for each: what, why, round ${round}.
 ${ids.length ? `Reserved numbers, use only these (other fixers work in parallel): ${ranges(slot)}.` : ''}
 Run only the checks for what you changed (format, lint, types, the tests of the touched modules); the full suite runs after merging. Commit often and before any long check. Do not merge or push. Leave no background processes, and do not end while a command you started is still running.
+${localOnly}
 ${fixerNotes}
 
 Final message, under 2000 characters: bugs fixed (with the test seen failing first), not fixed and why, check results, branch name.
